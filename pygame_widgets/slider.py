@@ -33,16 +33,30 @@ class Slider(WidgetBase):
 
         self.draggableAnywhere = kwargs.get('draggableAnywhere', True)
 
-        if self.curved:
-            if self.vertical:
-                self.radius = self._width // 2
-            else:
-                self.radius = self._height // 2
+        self.radiusOverride = None
+        self.handleRadiusOverride = kwargs.get('handleRadius')
 
-        if self.vertical:
-            self.handleRadius = kwargs.get('handleRadius', int(self._width / 1.3))
-        else:
-            self.handleRadius = kwargs.get('handleRadius', int(self._height / 1.3))
+    @property
+    def radius(self):
+        if self.radiusOverride is not None:
+            return self.radiusOverride
+        thickness = self._width if self.vertical else self._height
+        return thickness // 2 if self.curved else 0
+
+    @radius.setter
+    def radius(self, value):
+        self.radiusOverride = value
+
+    @property
+    def handleRadius(self):
+        if self.handleRadiusOverride is not None:
+            return self.handleRadiusOverride
+        thickness = self._width if self.vertical else self._height
+        return int(thickness / 1.3)
+
+    @handleRadius.setter
+    def handleRadius(self, value):
+        self.handleRadiusOverride = value
 
     def listen(self, events):
         if not self._hidden and not self._disabled:
