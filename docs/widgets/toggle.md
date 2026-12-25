@@ -4,9 +4,14 @@ Allows switching between true and false options
 
 ## Example Usage
 
+Read `toggle.getValue()` after `pygame_widgets.update(events)` to include
+clicks from the current frame. It returns `True` when the toggle is on and
+`False` when it is off. In this example, a green light appears when it is on.
+
 ```Python
-import pygame_widgets
 import pygame
+
+import pygame_widgets
 from pygame_widgets.toggle import Toggle
 
 pygame.init()
@@ -14,20 +19,26 @@ win = pygame.display.set_mode((1000, 600))
 
 toggle = Toggle(win, 100, 100, 100, 40)
 
-run = True
-while run:
+while True:
     events = pygame.event.get()
-    for event in events:
-        if event.type == pygame.QUIT:
-            pygame.quit()
-            run = False
-            quit()
+    if any(event.type == pygame.QUIT for event in events):
+        break
 
     win.fill((255, 255, 255))
 
     pygame_widgets.update(events)
+
+    if toggle.getValue():
+        pygame.draw.circle(win, (0, 150, 0), (260, 120), 12)
+
     pygame.display.update()
+
+pygame.quit()
 ```
+
+Call `toggle.toggle()` to switch the value without running the `onClick`
+callback. See [Visibility and Input](common.md#visibility-and-input) to
+hide the toggle or disable clicks without changing its value.
 
 ## Optional Parameters
 
